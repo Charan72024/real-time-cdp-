@@ -1,4 +1,5 @@
 __pycache__/
-*.csv
 .venv/
+.env
 *.pyc
+*.csv
