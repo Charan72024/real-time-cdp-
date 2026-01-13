@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Shoe Store</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 50px;
+            text-align: center;
+            transition: background-color 1s ease;
+            /* Smooth fade effect */
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #555;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 id="title">Welcome to the Shoe Store</h1>
+    <p>Click the button to simulate a user action.</p>
+
+    <button onclick="simulateView()">View "Nike Air Max"</button>
+
+    <div id="message"></div>
+
+    <script>
+        function simulateView() {
+            const payload = {
+                "eventType": "productView",
+                "product": "Nike Air Max",
+                "timestamp": new Date().toISOString(),
+                "identityMap": {
+                    "email": [{ "id": "charan@test.com" }]
+                    // Matches the VIP profile in Python
+                }
+            };
+
+            console.log("Sending Event...", payload);
+
+            fetch('http://127.0.0.1:5001/ingest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Server Response:", data);
+
+                    // --- THE PERSONALIZATION LOGIC ---
+                    if (data.loyaltyTier === 'Gold') {
+                        // 1. Change Background to Gold
+                        document.body.style.backgroundColor = '#FFD700';
+
+                        // 2. Change Text
+                        document.getElementById('title').innerText = "Welcome back, VIP!";
+                        document.getElementById('message').innerText = "✨ We found your Gold Profile! ✨";
+                    } else {
+                        document.getElementById('message').innerText = "Event saved (Standard User).";
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+        }
+    </script>
+
+</body>
+
+</html>
